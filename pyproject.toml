@@ -9,7 +9,7 @@ description = "Python utility for French accented letters and cedilla"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
-    {name = "Carlos", email = "damscarlos@gmail.com"}
+    {name = "Carlos Dams", email = "damscarlos@gmail.com"}
 ]
 requires-python = ">=3.12"
 dependencies = [
@@ -37,4 +37,4 @@ packages = ["french_keyboard"]
 line-length = 88
 
 [tool.mypy]
-python_version = "3.8"
+python_version = "3.12"
