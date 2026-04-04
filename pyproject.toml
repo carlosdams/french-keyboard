@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "french-keyboard"
+version = "0.1.0"
+description = "Python utility for French accented letters and cedilla"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Carlos", email = "damscarlos@gmail.com"}
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pyperclip>=1.11.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "black>=22.0",
+    "flake8>=4.0",
+    "mypy>=0.9",
+]
+
+[project.scripts]
+french-keyboard = "french_keyboard.main:main"
+
+[tool.setuptools]
+packages = ["french_keyboard"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.black]
+line-length = 88
+
+[tool.mypy]
+python_version = "3.8"
