@@ -1,82 +1,130 @@
 #!/usr/bin/env python
 """
-This program copies French accented letters and cedilla (i.e. À, é, ç) to the clipboard, there are two uses:
-1. Run the program without passing any argument, it copies the common French accented letters (e.g. à, é, ç) uppercase and lowercase
-2. Run the program passing one or multiple of the following letters: aeiouyc, it will copy all French accented letters related to the passed letter, uppercase and lowercase
-Dependency: it needs pyperclip module installed to access the clipboard, and Windows clipboard history enabled
+This program copies French accented letters and cedilla to the clipboard.
+
+Usage:
+1. Run without arguments to copy common French accented letters (e.g. à, é, ç).
+2. Run with one or more letters like `python -m french_keyboard.main a e` to copy all
+   French accented letters related to the provided letters.
 """
-import os
+
+from __future__ import annotations
+
+import argparse
 import sys
 import time
+from typing import Iterable, List, Optional
 
 try:
     import pyperclip
 except ModuleNotFoundError:
-    print("Module pyperclip is not installed")
-    os.system("pause")
+    pyperclip = None
+
+ALL_FRENCH_LETTERS = {
+    "a": ("À", "Â", "Æ", "à", "â", "æ"),
+    "e": ("É", "È", "Ê", "Ë", "é", "è", "ê", "ë"),
+    "i": ("Î", "Ï", "î", "ï"),
+    "o": ("Ô", "Œ", "ô", "œ"),
+    "u": ("Ù", "Û", "Ü", "ù", "û", "ü"),
+    "y": ("Ÿ", "ÿ"),
+    "c": ("Ç", "ç"),
+}
+COMMON_FRENCH_LETTERS = {
+    "a": ("À", "Â", "à", "â"),
+    "e": ("É", "È", "Ê", "é", "è", "ê", "ë"),
+    "i": ("Î", "î", "ï"),
+    "o": ("Ô", "Œ", "ô", "œ"),
+    "u": ("ù", "û", "ü"),
+    "y": ("ÿ",),
+    "c": ("Ç", "ç"),
+}
 
 
-# Parameter letter currently does not have any use, it might have a use in the future
-def get_french_letters(letter=None):
+def normalize_letters(letters: Optional[Iterable[str]] = None) -> List[str]:
+    if not letters:
+        return []
 
-    # Storing all French accented letters and cedilla
-    all_french_letters = {
-        "a": ("À", "Â", "Æ", "à", "â", "æ"),  # 6
-        "e": ("É", "È", "Ê", "Ë", "é", "è", "ê", "ë"),  # 8
-        "i": ("Î", "Ï", "î", "ï"),  # 4
-        "o": ("Ô", "Œ", "ô", "œ"),  # 4
-        "u": ("Ù", "Û", "Ü", "ù", "û", "ü"),  # 6
-        "y": ("Ÿ", "ÿ"),  # 2
-        "c": ("Ç", "ç"),
-    }  # 2
+    normalized: list[str] = []
+    for element in letters:
+        for char in element.lower():
+            if char in ALL_FRENCH_LETTERS and char not in normalized:
+                normalized.append(char)
+    return normalized
 
-    common_french_letters = {
-        "a": ("À", "Â", "à", "â"),  # 4
-        "e": ("É", "È", "Ê", "é", "è", "ê", "ë"),  # 7
-        "i": ("Î", "î", "ï"),  # 3
-        "o": ("Ô", "Œ", "ô", "œ"),  # 4
-        "u": ("ù", "û", "ü"),  # 3
-        "y": ("ÿ",),  # 1
-        "c": ("Ç", "ç"),
-    }  # 2
 
-    # Command line arguments passed:
-    if len(sys.argv) == 1:  # If no argument is passed, use number 1
-        for values in common_french_letters.values():
-            for item in values:
-                pyperclip.copy(item)
-                print(item)
-                time.sleep(0.3)
+def get_french_letters(letters: Optional[Iterable[str]] = None) -> list[str]:
+    if not letters:
+        return [letter for values in COMMON_FRENCH_LETTERS.values() for letter in values]
+
+    requested = normalize_letters(letters)
+    if not requested:
+        return []
+
+    result: list[str] = []
+    for letter in requested:
+        result.extend(ALL_FRENCH_LETTERS[letter])
+    return result
+
+
+def copy_letters(letters: Iterable[str], copier=None) -> None:
+    if copier is None:
+        if pyperclip is None:
+            raise RuntimeError(
+                "pyperclip is not installed. Install it with 'pip install pyperclip'."
+            )
+        copier = pyperclip.copy
+
+    for item in letters:
+        copier(item)
+
+
+def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Copy French accented letters and cedilla to the clipboard."
+    )
+    parser.add_argument(
+        "letters",
+        nargs="*",
+        help="Optional letters to filter by (aeiouyc). Without arguments, copies common French letters.",
+    )
+    parser.add_argument(
+        "--pause",
+        action="store_true",
+        help="Wait for Enter before exiting.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    args = parse_args(argv or sys.argv[1:])
+    letters = get_french_letters(args.letters)
+
+    if not letters:
+        print("No valid French letter keys were provided.")
+        return 1
+
+    for item in letters:
+        print(item)
+        if pyperclip is not None:
+            copy_letters([item])
+        time.sleep(0.3)
+
+    if pyperclip is not None:
         print(
-            "Copied all common French letters to clipboard,\nCheck clipboard history with windows key + v"
+            "Copied all selected French letters to clipboard.\n"
+            "Use Windows + V to inspect clipboard history on Windows."
+        )
+    else:
+        print(
+            "pyperclip is not installed, so letters were printed only. "
+            "Install pyperclip to enable clipboard copying."
         )
 
-    elif len(sys.argv) > 1:  # If an argument is passed, use number 2
-        list_of_letters = []
-        for element in sys.argv[1:]:
-            letter_fixed = element.lower()
-            if len(letter_fixed) > 1:  # In case user entered many letters without whitespace
-                for char in letter_fixed:
-                    list_of_letters.append(char)
-            else:
-                list_of_letters.append(letter_fixed)
-        for letter in list_of_letters:
-            if letter in all_french_letters.keys():
-                for item in all_french_letters[letter]:
-                    pyperclip.copy(item)
-                    print(item)
-                    time.sleep(0.3)
-                print(f"Copied the French letters associated with {letter},")
-        print(f"Check clipboard history with windows key + v")
+    if args.pause:
+        input("Press Enter to exit...")
 
-    os.system("pause")  # To give enough time for user to check the screen
-
-
-# TODO considering using prompt_toolkit, pyinputplus or click for prompting the user for the letter
-def main():
-    """Entry point for the application."""
-    get_french_letters()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
