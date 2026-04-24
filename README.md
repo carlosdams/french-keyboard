@@ -20,6 +20,7 @@ python -m pip install -e .
 
 - Python 3.12+
 - `pyperclip` for clipboard copy support (optional)
+- `build` to create source and wheel distributions (optional for packaging)
 
 If `pyperclip` is not installed, the program will still print French letters to the console, but the clipboard functionality will be disabled.
 
@@ -67,6 +68,22 @@ Waits for Enter before exiting (useful for command line testing).
 - On Windows, use `Win + V` to inspect clipboard history.
 - The command copies each accented character sequentially so clipboard history can capture multiple values.
 - The GUI requires tkinter, which is included with most Python installations.
+
+## Build a Windows executable
+
+Install the development dependencies first:
+
+```bash
+python -m pip install -e .[dev]
+```
+
+Then build the executable:
+
+```bash
+python build_exe.py
+```
+
+The generated Windows executable will be placed in `dist/exe/french-keyboard.exe`.
 
 ## Tests
 
