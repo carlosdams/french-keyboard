@@ -30,6 +30,6 @@ python -m french_keyboard.main aeiouyc
 
 ## Requirements
 
-- Python 3.12+
+- Python 3.12, 3.13, and 3.14
 - pyperclip module
 - Windows clipboard history enabled

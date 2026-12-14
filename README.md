@@ -18,7 +18,7 @@ python -m pip install -e .
 
 ## Requirements
 
-- Python 3.12+
+- Python 3.12, 3.13, and 3.14
 - `pyperclip` for clipboard copy support (optional)
 - `build` to create source and wheel distributions (optional for packaging)
 
